@@ -1,4 +1,4 @@
-# Intermediate exam
+# Intermediate exam {.unnumbered}
 
-[Solutions](../files/2627-cc-sol.pdf)
+[Exam with solutions](../files/2627-cc-sol.pdf)
 

@@ -79,6 +79,5 @@ This **thresholding** will smoothen the signal but the contribution of all relev
 7. Repeat for the 100 largest coefficients. For the 300 largest coefficients. For the 1000 largest coefficients. 
 
 
-## Solution coming soon...
-<!-- ## [Solution](../solutions/week11-solution.ipynb)-->
+## [Solution](../solutions/week11-solution.ipynb)
 
