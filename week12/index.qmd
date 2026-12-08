@@ -1,0 +1,55 @@
+# Lab 4: Spectral signature {.unnumbered}
+
+## Objective
+We will see in this lab that representing a time series in frequency domain has the potential to uncover the type of event that generated the time series. 
+Namely, we will see that different events may have distinct *spectral signatures*. 
+Therefore, identifying the signature in frequency domain gives information of what happened in time domain.
+
+## Background
+You are provided with time series recorded from three-axis accelerometers worn by a patient over the course of three consecutive days. 
+Accelerometers record changes of velocity along the three directions (antero-posterior (x), medio-lateral (y), vertical (z)) and can therefore be used to measure the individual's movements. 
+
+In addition to the accelerometer's recordings, the patient provided the list of physical activities they performed during measurement campaign.
+
+Unfortunately, the type of activities during the third day were corrupted. 
+Based on the information about the first two days, will you be able to determine the activities of the third day?
+
+## Data
+The accelerometer data are quite heavy. 
+They can be downloaded at [this link](https://kdrive.infomaniak.com/app/share/585431/407abea5-1264-4120-9947-3c72e6d6d21a) (password: dls-ts).
+
+The list of physical activities is available [here](../files/activity.csv).
+
+*Source: [Physionet, Brno University of Technology Continuous Glycaemia, ECG, Activity and Food Intake Database (BUT CGM)](https://physionet.org/content/but-cgm/1.0.0/).*
+
+## Part 1: Compute the activities's signatures
+
+1. For the first two days, isolate the pieces of the time series corresponding to each activity. 
+
+1. For each activity and each dimension (x, y, z), compute the Fourier Transform and represent the frequency spectrum. 
+   Restrict the representation of your spectrum to time scales relevant to physical activities.
+
+1. Can you see regularities in the spectrum of a given type of activity? 
+   This is the activity's spectral signature.
+
+1. Provide a brief description of the spectrum's shape for each type of activity.
+
+
+## Part 2: Identify activities on day 3
+
+1. For the third day in the data, isolate the pieces of the times series corresponding to each activity. 
+
+1. For each activity and each dimension (x, y, z), compute the Fourier Transform and represent the frequency spectrum. 
+   Restrict the representation of your spectrum to time scales relevant to physical activities.
+
+1. Using the signatures from Part 1, can you identify the types of activities of day 3?
+
+
+## Part 3: Offline questions
+
+1. One may want to automate the identification of the activity type. 
+   Propose a pipeline that would do that, with inputs an activity's time and duration, together with the accelerometer's time series.
+
+
+## Solution coming soon...
+

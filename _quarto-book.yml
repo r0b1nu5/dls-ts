@@ -45,9 +45,10 @@ book:
       chapters:
         - week11/index.qmd
     - part: "Course 12"
+      chapters:
+        - week12/index.qmd
     - part: "Course 13"
     - part: "Course 14"
-    - part: "Course 15"
 
 format:
   live-html:
