@@ -2,14 +2,14 @@
 
 ## Objective
 We will see in this lab that representing a time series in frequency domain has the potential to uncover the type of event that generated the time series. 
-Namely, we will see that different events may have distinct *spectral signatures*. 
+Namely, we will see that different but similar events may have the same *spectral signatures*. 
 Therefore, identifying the signature in frequency domain gives information of what happened in time domain.
 
 ## Background
 You are provided with time series recorded from three-axis accelerometers worn by a patient over the course of three consecutive days. 
 Accelerometers record changes of velocity along the three directions (antero-posterior (x), medio-lateral (y), vertical (z)) and can therefore be used to measure the individual's movements. 
 
-In addition to the accelerometer's recordings, the patient provided the list of physical activities they performed during measurement campaign.
+In addition to the accelerometer's recordings, the patient provided the list of physical activities they performed during the measurement campaign.
 
 Unfortunately, the type of activities during the third day were corrupted. 
 Based on the information about the first two days, will you be able to determine the activities of the third day?
@@ -32,8 +32,6 @@ The list of physical activities is available [here](../files/activity.csv).
 1. Can you see regularities in the spectrum of a given type of activity? 
    This is the activity's spectral signature.
 
-1. Provide a brief description of the spectrum's shape for each type of activity.
-
 
 ## Part 2: Identify activities on day 3
 
@@ -46,6 +44,10 @@ The list of physical activities is available [here](../files/activity.csv).
 
 
 ## Part 3: Offline questions
+
+1. How did you choose the restricted frequency interval to consider?
+
+1. Provide a brief description of the spectrum's shape for each type of activity.
 
 1. One may want to automate the identification of the activity type. 
    Propose a pipeline that would do that, with inputs an activity's time and duration, together with the accelerometer's time series.
