@@ -44,6 +44,9 @@ The list of physical activities is available [here](../files/activity.csv).
 
 
 ## Part 3: Offline questions
+*At the exam, these questions would be answered on paper.*
+
+1. Provide a brief (a few sentences) of what you did in this exercise, using your own words.
 
 1. How did you choose the restricted frequency interval to consider?
 
