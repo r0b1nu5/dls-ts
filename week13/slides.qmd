@@ -10,7 +10,7 @@ format:
   preview-links: auto
   chalkboard: true
   logo: Https://www.hevs.ch/_nuxt/img/logo_hesso.9af1d79.svg
-  footer: "[Time Series](https://dls.hevs.ch/ts/week12/)"
+  footer: "[Time Series](https://dls.hevs.ch/ts/week13/)"
 ---
 
 ## Part 1: Data Exploration
