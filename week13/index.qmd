@@ -1,0 +1,7 @@
+# Recap and lab 1 presentation
+
+[Lab 1 - Slides]({{< var base_url>}}slides/week12/slides.html){.btn .btn-outline-primary .btn	role="button"}
+
+
+
+

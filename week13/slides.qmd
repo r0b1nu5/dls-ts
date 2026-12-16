@@ -1,0 +1,448 @@
+---
+title: "Recap and oral solution of lab 1*"
+subtitle: "Applied Statistics: Time Series"
+format:
+ live-revealjs:
+  slide-number: true
+  brand: ../_brand.yml
+  theme: ../hevs.scss
+  show-slide-number: all
+  preview-links: auto
+  chalkboard: true
+  logo: Https://www.hevs.ch/_nuxt/img/logo_hesso.9af1d79.svg
+  footer: "[Time Series](https://dls.hevs.ch/ts/week12/)"
+---
+
+## Part 1: Data Exploration
+
+1. Load the [reference data file](https://dls.hevs.ch/ts/files/ref_data.csv).
+
+```{pyodide}
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+df = pd.read_csv('https://dls.hevs.ch/ts/files/ref_data.csv')
+df.head()
+```
+
+## Part 1: Data Exploration
+
+2. Answer the following questions:
+   - How many rows and columns are in the dataset?
+   - What are the column names?
+   - Are there any missing values? If yes, which columns?
+   - What is the sampling frequency (time between consecutive measurements)?
+
+
+## How many rows and columns are in the dataset?
+
+```{pyodide}
+# Number of rows and columns
+size = df.shape
+size
+```
+
+## What are the column names?
+
+```{pyodide}
+# List the columns names.
+col_names = df.columns
+col_names
+```
+
+## Are there any missing values?
+
+```{pyodide}
+# Transform the DataFrame with Booleans according to the presence or not of numbers. The sum to get the number of NaNs within each column.
+df.isna().sum()
+```
+
+## What is the sampling frequency?
+
+```{pyodide}
+batch_ids = df['Batch ID'].unique() # List the batch IDs
+
+m = [] # Store the mean time step.
+s = [] # Store the standard deviation of the time steps.
+
+for i in batch_ids:
+    dt = df[df['Batch ID'] == i]['Time (h)'][1:-1].values - df[df['Batch ID'] == i]['Time (h)'][0:-2].values # Compute the length of each time step.
+    m.append(np.mean(dt)) # Get the mean of the time differences.
+    s.append(np.std(dt)) # Get the standard deviation.
+
+# Plot everything
+fig, ax = plt.subplots()
+ax.plot(batch_ids,m,'-o',label='Mean')
+ax.plot(batch_ids,s,'-o',label='STD')
+ax.set_xlabel('Batch ID')
+ax.legend()
+
+plt.show()
+```
+
+## What is the sampling frequency?
+
+- There are 78250 rows (time steps) and 10 columns (1 time and 9 time series).
+- The columns names are stored in `col_names`.
+- There are no NaNs in the data set.
+- From the head of the DataFrame, it looks like the time step is 0.2 hours, i.e., 12 minutes.
+  To make sure that it is the case throughout all the data set, we compute the distribution of the time steps within each reference batch.
+  There is no NaN in the data set.
+  For each batch, the average time step is 0.2 hours and there is zero variance on this value. This means that all time steps are of length
+  0.2 hours.
+
+
+## Part 1: Data Exploration
+
+3. Select one batch from the reference data and plot the DO₂ (dissolved oxygen) variable over time. Describe what you observe.
+
+
+```{pyodide}
+i = 80
+
+fig, ax = plt.subplots()
+ax.plot(df[df['Batch ID']==i]['Time (h)'],df[df['Batch ID']==i]['Dissolved oxygen concentration(DO2:mg/L)'])
+ax.set_xlabel('t')
+ax.set_ylabel('DO_2')
+
+plt.show()
+```
+
+## Part 2: Quantile Band Analysis
+
+1. To begin with, choose one variable to analyze (e.g., Temperature, pH, or Aeration rate).
+
+**Answer:** Let us start with pH.
+
+```{pyodide}
+col = list(df.columns)[5] # Choose the pH column.
+
+fig,ax = plt.subplots(figsize=(7,4))
+ax.plot(df[df['Batch ID'] == 10][col])
+ax.set_xlabel('t')
+ax.set_ylabel(f'pH in batch {i}')
+
+plt.show()
+```
+
+
+## Part 2: Quantile Band Analysis
+
+2. Compute the 1st percentile (P01), 50th percentile (median), and 99th percentile (P99) of the chosen variable using ALL reference batches combined. Record these values in a table.
+
+```{pyodide}
+# Compute the 1st, 50th, and 99th percentiles
+p01 = df[col].quantile(.01)
+p99 = df[col].quantile(.99)
+p50 = df[col].quantile(.5)
+```
+
+## Part 2: Quantile Band Analysis
+
+3. Load [Fault Batch 1](../files/fault_batch_1.csv). For the chosen variable:
+   - How many data points fall below the 1st percentile or above the 99th percentile?
+   - What percentage of the batch is in the outlier region?
+
+```{pyodide}
+df1 = pd.read_csv('https://dls.hevs.ch/ts/files/fault_batch_1.csv')
+df1.head()
+```
+
+## How many data points fall below the 1st percentile or above the 99th percentile?
+
+```{pyodide}
+n_outliers = sum(df1[col] < p01) + sum(df1[col] > p99)
+print(n_outliers)
+```
+
+
+## What percentage of the batch is in the outlier region?
+
+```{pyodide}
+l = df1.shape[0]
+p_outliers = n_outliers/l
+print(f'Proportion of outliers: {np.round(p_outliers*100,decimals=2)}%')
+```
+
+
+## Part 2: Quantile Band Analysis
+
+4. Create a plot for your chosen variable that shows:
+   - The Fault Batch 1 values over time (as a line);
+   - The 1st and 99th percentiles lines as horizontal dashed lines;
+   - The median as a plain line;
+   - A shaded gray area between the 1st and 99th percentiles.
+
+```{pyodide}
+fig,ax = plt.subplots(figsize=(7,4))
+
+t0 = df1['Time (h)'].min()
+t1 = df1['Time (h)'].max()
+ax.fill([t0,t1,t1,t0],[p01,p01,p99,p99],color='gray',alpha=.3)
+ax.plot([t0,t1],[p01,p01],'--',color='C0')
+ax.plot([t0,t1],[p99,p99],'--',color='C0')
+ax.plot([t0,t1],[p50,p50],color='C0')
+
+ax.plot(df1['Time (h)'],df1[col],color='C1')
+
+ax.set_xlabel('t')
+ax.set_ylabel('DO2')
+
+plt.show()
+```
+
+
+## Part 2: Quantile Band Analysis
+
+5. Repeat step 3 for each possible variable. 
+   Which variable in Fault Batch 1 shows the most outliers? 
+   What might cause this pattern in a bioreactor?
+
+
+```{pyodide}
+for col in df1.columns:
+    # Compute the 1st, 50th, and 99th percentiles
+    p01 = df[col].quantile(.01)
+    p99 = df[col].quantile(.99)
+    p50 = df[col].quantile(.5)
+    p = [p01,p50,p99]
+
+    n_outliers = sum(df1[col] < p01) + sum(df1[col] > p99)
+    print(col+f': {n_outliers} outliers')
+
+    p_outliers = n_outliers/l
+    print(f'Proportion of outliers: {np.round(p_outliers*100,decimals=2)}%')
+
+    print('-----------------------------------------------')
+```
+
+## Focus on DO2
+
+```{pyodide}
+col = 'Dissolved oxygen concentration(DO2:mg/L)'
+
+p01 = df[col].quantile(.01)
+p99 = df[col].quantile(.99)
+p50 = df[col].quantile(.5)
+
+fig,ax = plt.subplots(figsize=(7,4))
+
+t0 = df1['Time (h)'].min()
+t1 = df1['Time (h)'].max()
+ax.fill([t0,t1,t1,t0],[p01,p01,p99,p99],color='gray',alpha=.3)
+ax.plot([t0,t1],[p01,p01],'--',color='C0')
+ax.plot([t0,t1],[p99,p99],'--',color='C0')
+ax.plot([t0,t1],[p50,p50],color='C0')
+
+ax.plot(df1['Time (h)'],df1[col],color='C1')
+
+ax.set_xlabel('t')
+ax.set_ylabel('DO2')
+
+plt.show()
+```
+
+## Possible issues
+
+As far as I can tell, there are two major reasons that can explain this excursion to low DO2 values: 
+
+1. A temporary reduced aeration of the the reactor.
+2. A sensor failure that reduced temporarily the recorded value.
+
+
+
+
+## Part 3: Boxplot Outlier Detection 
+
+2. Using one variable of your choice from the reference data:
+   - Calculate Q1, Q3, and IQR
+   - Calculate the lower and upper whisker boundaries
+
+```{pyodide}
+# Choose the column
+col = 'Temperature(T:K)'
+df.head()
+```
+
+## Calculate Q1, Q3, and IQR
+
+```{pyodide}
+# Compute Q1, Q3, and IQR
+q1 = df[col].quantile(.25)
+q2 = df[col].quantile(.5)
+q3 = df[col].quantile(.75)
+iqr = q3 - q1
+
+print(f'Q1 = {q1}, Q3 = {q3}, IQR = {iqr}')
+```
+
+## Calculate the lower and upper whisker boundaries
+
+```{pyodide}
+# Compute whiskers' boundaries
+l_whisker = q1 - 1.5*iqr
+u_whisker = q3 + 1.5*iqr
+
+print(f'Lower whisker: {l_whisker}')
+print(f'Upper whisker: {u_whisker}')
+```
+
+## Part 3: Boxplot Outlier Detection 
+
+
+3. Load [Fault Batch 2](../files/fault_batch_2.csv). 
+   For your chosen variable, count how many values exceed the upper whisker boundary you calculated.
+
+```{pyodide}
+# Load Fault Batch 2
+df2 = pd.read_csv('https://dls.hevs.ch/ts/files/fault_batch_2.csv')
+
+# Count the number of time steps out of the whiskers
+out_of_whisker = sum(df2[col] < l_whisker) + sum(df2[col] > u_whisker)
+print(f'Number of outliers: {out_of_whisker}')
+```
+
+
+## Part 3: Boxplot Outlier Detection 
+
+4. Create side-by-side boxplots showing, for your chosen variable:
+   - Left: Reference data
+   - Right: Fault Batch 2 data
+   
+```{pyodide}
+fig,ax = plt.subplots()
+
+ax.boxplot([df[col],df2[col]])
+
+ax.set_xticklabels(['Reference','Fault batch 2'])
+ax.set_ylabel('Temperature')
+
+plt.show()
+```
+
+
+## Part 3: Boxplot Outlier Detection 
+
+5. Repeat point 4. above for each variable. 
+   Which variable shows the clearest outlier pattern in Fault Batch 2? 
+   Provide a tentative explanation for this fault.
+
+```{pyodide}
+cols = df2.columns
+    
+fig,axes = plt.subplots(nrows=3,ncols=4,figsize=(15,10))
+
+for i,ax in enumerate(axes.flat[:10]):
+    ax.boxplot([df[cols[i]],df2[cols[i]]])
+
+    ax.set_xticklabels(['Reference','Fault batch 2'])
+    ax.set_ylabel(cols[i])
+
+plt.tight_layout()
+plt.show()    
+
+```
+
+## Focus on temperature
+
+Temperature is our suspect. Indeed, looking at the boxes, most of its vales (75%) is larger than most of the reference values (75%). 
+
+
+```{pyodide}
+fig, ax = plt.subplots(figsize=(7,4))
+
+ax.plot(df2['Time (h)'],df2['Temperature(T:K)'])
+ax.set_xlabel('t')
+ax.set_ylabel('Temperature')
+
+plt.show()
+```
+
+## Possible issues
+
+In the time series, it seems like the temperature is gradually increasing. This higher temperature can originate from many sources, e.g., 
+
+1. Over activity in the reactor
+2. Lack of cooling
+3. Sensor fault
+
+
+## Part 4: ACF Analysis 
+
+1. Load [Fault Batch 3](../files/fault_batch_3.csv). 
+
+
+```{pyodide}
+df3 = pd.read_csv('https://dls.hevs.ch/ts/files/fault_batch_3.csv')
+df3.head()
+```
+
+
+## Part 4: ACF Analysis 
+
+2. Choose one of the reference batches.
+
+```{pyodide}
+df0 = df[df['Batch ID'] == 10]
+df0.head()
+```
+
+
+## Part 4: ACF Analysis 
+
+3. For the reference batch and for the faulty batch, Compute and plot the ACF for each variable up to time lag $\tau=100$. 
+   Make one plot for each variable and each batch, putting the two batches side by side.
+
+```{pyodide}
+fig,axes = plt.subplots(nrows=8, ncols=2, figsize=(10,20))
+
+for i in range(1,9):
+    acf3 = [df3[cols[i]].autocorr(lag=tau) for tau in range(1,100)]
+    acf0 = [df0[cols[i]].autocorr(lag=tau) for tau in range(1,100)]
+
+    ax = axes[i-1,0]
+    ax.plot(range(1,100),acf0,color='C0')
+    ax.set_xlabel('Time lag')
+    ax.set_ylabel('r')
+    ax.set_title('Ref '+cols[i])
+
+    ax = axes[i-1,1]
+    ax.plot(range(1,100),acf3,color='C1')
+    ax.set_xlabel('Time lag')
+    ax.set_ylabel('r')
+    ax.set_title('Faulty '+cols[i])
+
+plt.tight_layout()
+plt.show()
+```
+
+## Part 4: ACF Analysis 
+
+4. Can you see where the fault occurred?
+
+**Answer:** There is a pretty clear issue with the pH time series. 
+
+```{pyodide}
+fig, ax = plt.subplots(figsize=(7,4))
+
+ax.plot(df0['Time (h)'][:300],df0['pH(pH:pH)'][:300],label='Ref')
+ax.plot(df3['Time (h)'][:300],df3['pH(pH:pH)'][:300],label='Fault Batch 3')
+ax.set_xlabel('t')
+ax.set_ylabel('pH')
+
+plt.show()
+```
+
+## Part 4: ACF Analysis 
+
+5. Reflection Questions (write 2-3 sentences for each):
+
+We observe a regular increase in the pH measurement. This is probably an issue with the pH sensor that, for some reason, jumps every 10 time steps, i.e., every 2h.
+
+**Remark:** The faulty data was not the one I wanted to share. 
+In this case, the analysis could have been performed with other methods. 
+
+
+
+
